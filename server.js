@@ -5,8 +5,12 @@ const crypto = require('crypto');
 const { DatabaseSync } = require('node:sqlite');
 
 const PORT = process.env.PORT || 3000;
-const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
-fs.mkdirSync(DATA_DIR, { recursive: true });
+let DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+try {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+} catch {
+  DATA_DIR = '/tmp';
+}
 
 // ---------- Base de données ----------
 const db = new DatabaseSync(path.join(DATA_DIR, 'goumi.db'));
