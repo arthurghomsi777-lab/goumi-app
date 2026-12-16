@@ -1,0 +1,11 @@
+meta:
+  environment: node.js
+  toolchain:
+    name: npm
+    version: 22
+build:
+  skip: false
+run:
+  scriptName: server.js
+  containerPort: 80
+  persistenceMount: /data

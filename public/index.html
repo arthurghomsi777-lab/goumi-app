@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Goumi</title>
+<meta name="claude:search" content="Prototype cliquable d’une application d’entraide entre étudiants : poser une question selon le pays et la ville, répondre à celles des autres, lire la fiche d’un service vérifié, signaler un contenu et compléter un profil facultatif. Fond blanc, boutons bleus, style arrondi. Monétisation : 30 jours gratuits puis crédits ou abonnement. Données d’exemple uniquement, rien n’est enregistré.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<meta name="theme=color" content="#2563EB">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff;--hb:#E0E7FF;--card:#fff;--ink:#1e293b;--ink2:#64748b;--line:#e2e8f0;
+  --g:#2563EB;--gt:#fff;--gs:#DBEAFE;--gst:#1E40AF;
+  --ok:#2F7D4F;--oks:#E1F0E4;--okst:#1F5A37;
+  --wb:#FBEFD5;--wt:#7A4F0B;--db:#FBE5E3;--dt:#8E2A24;--nb:#F1F5F9;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;--bg:#0f172a;--hb:#1e293b;--card:#1e293b;--ink:#e2e8f0;--ink2:#94a3b8;--line:#334155;
+  --g:#3B82F6;--gt:#0f172a;--gs:#1e3a5f;--gst:#93c5fd;
+  --ok:#58b27b;--oks:#22392a;--okst:#a9dcbb;
+  --wb:#3a2f17;--wt:#f0cf8a;--db:#3d211f;--dt:#f2b4af;--nb:#1e293b
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;--bg:#0f172a;--hb:#1e293b;--card:#1e293b;--ink:#e2e8f0;--ink2:#94a3b8;--line:#334155;
+  --g:#3B82F6;--gt:#0f172a;--gs:#1e3a5f;--gst:#93c5fd;
+  --ok:#58b27b;--oks:#22392a;--okst:#a9dcbb;
+  --wb:#3a2f17;--wt:#f0cf8a;--db:#3d211f;--dt:#f2b4af;--nb:#1e293b
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ob);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;font-size:15px;line-height:1.5}
+html[data-s="home"] body{background:var(--ob)}
+:root{--sb:#fff;--ob:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sb:#0f172a;--ob:#0f172a}}
+:root[data-theme="dark"]{--sb:#0f172a;--ob:#0f172a}
+html[data-s="signup"] body{background:var(--sb)}
+#app{max-width:440px;margin:0 auto;padding:14px 16px 40px;display:flex;flex-direction:column;gap:12px;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;border-radius:999px;padding:10px 14px;font-weight:600;font-size:14px;background:var(--gs);color:var(--gst)}
+button.p{background:var(--g);color:var(--gt)}
+button.n{background:var(--nb);color:var(--ink2)}
+button.rd{background:var(--db);color:var(--dt)}
+button.ok{background:var(--oks);color:var(--okst)}
+button.ok.p,button.ok.on{background:var(--ok);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+input,select,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+textarea{resize:none}
+h1{font-size:20px;margin:0}
+.note{font-size:12px;background:var(--nb);color:var(--ink2);border-radius:12px;padding:6px 10px;text-align:center}
+.seg,.row{display:flex;gap:8px}.seg button,.row>*{flex:1;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.q{cursor:pointer}.q p{margin:0 0 6px;font-weight:700;line-height:1.4}
+.tg{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--nb);color:var(--ink2)}
+.tag.g{background:var(--gs);color:var(--gst)}
+.tag.ok{background:var(--oks);color:var(--okst)}
+.tag.w{background:var(--wb);color:var(--wt)}.tag.r{background:var(--db);color:var(--dt)}
+.warn{background:var(--db);color:var(--dt);border-radius:14px;padding:9px 12px;font-size:13px}
+.lbl{font-size:12px;color:var(--ink2);margin:2px 0 0}
+.sub{font-weight:700;margin:4px 0 0}
+.hd{display:flex;align-items:center;gap:10px}.hd span{flex:1;font-weight:700}
+.ic{background:none;color:var(--ink);padding:6px 11px;border-radius:999px}
+.bk{font-size:28px;line-height:1;padding:6px 14px;background:var(--gs);color:var(--gst)}
+.ic.rd{background:var(--db);color:var(--dt);font-size:18px}
+.main{flex:1;display:flex;align-items:center}
+.main textarea{border:2px solid var(--g);border-radius:20px;padding:14px;min-height:130px}
+.err{color:var(--dt);font-size:13px;margin:0;font-weight:600}
+.sheet{background:var(--card);border:2px solid var(--g);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.ck{display:flex;gap:8px;font-size:13px;color:var(--ink2);align-items:flex-start}.ck input{width:auto;margin-top:3px;accent-color:var(--g)}
+.opt{display:flex;gap:8px;align-items:center;padding:4px 0}.opt input{width:auto;accent-color:var(--g)}
+.locked{filter:blur(4px);user-select:none;pointer-events:none;opacity:.7}
+.paywall{background:var(--card);border:2px solid var(--g);border-radius:18px;padding:16px;text-align:center;display:flex;flex-direction:column;gap:10px}
+.balance{font-size:22px;font-weight:700;color:var(--g)}
+.pack{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+.pack b{font-size:16px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:13px;max-width:90%;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status"></div>
+<script>
+var fr=function(a,b){return a.localeCompare(b,'fr')};
+var C=['Afrique du Sud','Algérie','Allemagne','Angola','Arabie saoudite','Argentine','Australie','Belgique','Bénin','Brésil','Burkina Faso','Burundi','Cameroun','Canada','Chine','Colombie','Congo','Corée du Sud','Côte d’Ivoire','Égypte','Émirats arabes unis','Espagne','États-Unis','France','Gabon','Ghana','Guinée','Inde','Indonésie','Italie','Japon','Kenya','Madagascar','Malaisie','Mali','Maroc','Mauritanie','Mexique','Niger','Nigeria','Pays-Bas','Pologne','Portugal','Qatar','République démocratique du Congo','Royaume-Uni','Russie','Rwanda','Sénégal','Suisse','Tchad','Togo','Tunisie','Turquie','Ukraine','Vietnam'];
+var CT={
+'Russie':['Briansk','Kazan','Moscou','Novossibirsk','Saint-Pétersbourg','Voronej','Ekaterinbourg','Rostov-sur-le-Don','Samara','Nijni Novgorod'],
+'Cameroun':['Bafoussam','Douala','Garoua','Yaoundé'],
+'Côte d’Ivoire':['Abidjan','Bouaké','Yamoussoukro'],
+'Sénégal':['Dakar','Thiès','Saint-Louis'],
+'République démocratique du Congo':['Kinshasa','Lubumbashi','Goma'],
+'Gabon':['Libreville','Port-Gentil'],
+'Mali':['Bamako'],
+'Guinée':['Conakry'],
+'Bénin':['Cotonou','Porto-Novo'],
+'Togo':['Lomé'],
+'Burkina Faso':['Ouagadougou','Bobo-Dioulasso'],
+'Madagascar':['Antananarivo'],
+'France':['Lyon','Marseille','Paris','Toulouse','Lille','Bordeaux','Nantes'],
+'Allemagne':['Berlin','Munich','Hambourg','Francfort','Cologne'],
+'Canada':['Montréal','Toronto','Vancouver','Ottawa'],
+'États-Unis':['New York','Los Angeles','Chicago','Houston','Boston','Washington'],
+'Royaume-Uni':['Londres','Manchester','Birmingham','Édimbourg'],
+'Chine':['Pékin','Shanghai','Guangzhou','Shenzhen'],
+'Inde':['Delhi','Mumbai','Bangalore','Hyderabad','Chennai'],
+'Turquie':['Istanbul','Ankara','Izmir'],
+'Maroc':['Casablanca','Rabat','Marrakech','Fès'],
+'Algérie':['Alger','Oran','Constantine'],
+'Tunisie':['Tunis','Sfax','Sousse'],
+'Égypte':['Le Caire','Alexandrie'],
+'Nigeria':['Lagos','Abuja','Ibadan'],
+'Ghana':['Accra','Kumasi'],
+'Kenya':['Nairobi','Mombasa'],
+'Afrique du Sud':['Johannesburg','Le Cap','Durban'],
+'Brésil':['São Paulo','Rio de Janeiro','Brasília'],
+'Australie':['Sydney','Melbourne','Brisbane'],
+'Japon':['Tokyo','Osaka','Kyoto'],
+'Corée du Sud':['Séoul','Busan'],
+'Espagne':['Madrid','Barcelone','Valence'],
+'Italie':['Rome','Milan','Naples'],
+'Belgique':['Bruxelles','Liège','Anvers'],
+'Suisse':['Genève','Zurich','Lausanne'],
+'Pays-Bas':['Amsterdam','Rotterdam'],
+'Pologne':['Varsovie','Cracovie'],
+'Portugal':['Lisbonne','Porto'],
+'Émirats arabes unis':['Dubaï','Abou Dabi'],
+'Qatar':['Doha'],
+'Arabie saoudite':['Riyad','Djeddah'],
+'Malaisie':['Kuala Lumpur'],
+'Indonésie':['Jakarta'],
+'Vietnam':['Hanoï','Hô Chi Minh-Ville'],
+'Mexique':['Mexico','Guadalajara'],
+'Argentine':['Buenos Aires'],
+'Colombie':['Bogotá','Medellín']
+};
+var ALLC=[].concat.apply([],Object.keys(CT).map(function(k){return CT[k]})).sort(fr);
+var Q=[
+{id:1,t:'Comment envoyer de l’argent au Cameroun sans frais ?',v:'Briansk',s:'Argent',mine:1,d:'12 déc., 09:15',pre:['Environ 200 euros par mois. Pas urgent.'],a:[
+  {u:'cam_etudiant',v:'Moscou',d:'13 déc., 14:32',x:'J’utilise un service vérifié, voir sa fiche. Les frais sont plus bas qu’en banque.',h:5,f:1,on:0,expert:1,rate:94,price:0.95},
+  {u:'aisha_d',v:'Briansk',d:'13 déc., 16:10',x:'Western Union reste cher. Compare aussi les apps locales selon ton pays d’origine.',h:2,on:0}
+],urgent:0,unlocked:1},
+{id:2,t:'Quelle assurance santé choisir pour un étudiant ?',v:'Briansk',s:'Santé',mine:1,d:'11 déc., 18:40',pre:[],a:[
+  {u:'marie_b',v:'Briansk',d:'12 déc., 08:05',x:'Demande au bureau international ce qui est obligatoire, puis compare deux offres.',h:1,on:0},
+  {u:'ivan_k',v:'Briansk',d:'12 déc., 20:11',x:'La polyclinique de l’université a une liste des assurances acceptées.',h:0,on:0},
+  {u:'dr_help',v:'Moscou',d:'13 déc., 09:40',x:'Prends une assurance qui couvre les hospitalisations. Évite les formules trop basiques.',h:4,on:0,expert:1,rate:91,price:1.10}
+],urgent:0,unlocked:1},
+{id:3,t:'Comment faire venir des documents du Cameroun ?',v:'Moscou',s:'Colis',d:'13 déc., 10:02',pre:[],a:[],urgent:0,unlocked:0},
+{id:4,t:'Où trouver un logement pas cher près de l’université ?',v:'Briansk',s:'Logement',d:'13 déc., 11:47',pre:[],a:[],urgent:0,unlocked:0}
+];
+var W={'Argent':'N’envoyez jamais d’argent en premier à quelqu’un que vous ne connaissez pas.','Santé':'Ceci n’est pas un avis médical. En cas d’urgence, appelez les secours sans attendre une réponse.','Travail':'Méfiez-vous des offres trop belles et vérifiez vos droits de travail.'};
+var S={
+  screen:'signup',tab:'ask',cur:null,h:[],draft:'',p:{o:'',l:'',b:'',h:[]},first:0,
+  country:'France',city:'Paris',fv:'',fs:'',sheet:null,preOpen:false,f:{},
+  balance:0, earned:0, subscribed:false,
+  freeStart:null,
+  freeDays:30,
+  currency:'USD',
+  isExpert:true,   // simulation : le compte actuel peut fixer ses prix
+  myRate:91,       // taux de satisfaction simulé
+  myAnswers:14     // nombre de réponses validées simulé
+};
+// Prix de base en USD (pivot mondial)
+var PRICE = {
+  best: 0.60,        // meilleure réponse (prix fixe par défaut)
+  all: 1.00,
+  urgentBest: 1.80,
+  urgentAll: 2.50,
+  sub: 3.99,
+  earnValid: 0.25,
+  earnBest: 0.35,
+  earnUrgentBest: 0.70,
+  earnUrgentValid: 0.35,
+  withdrawMin: 7.00,
+  customMin: 0.40,   // prix libre minimum
+  customMax: 2.50    // prix libre maximum
+};
+// Taux approximatifs pour le prototype (1 USD = ...)
+var RATES = {USD:1, EUR:0.92, XOF:600, XAF:600, RUB:90, GBP:0.79, CAD:1.36, MAD:10};
+var SYMS = {USD:'$', EUR:'€', XOF:'CFA', XAF:'CFA', RUB:'₽', GBP:'£', CAD:'C$', MAD:'MAD'};
+function money(usd){
+  var rate = RATES[S.currency] || 1;
+  var sym = SYMS[S.currency] || S.currency;
+  var val = usd * rate;
+  if(S.currency==='XOF'||S.currency==='XAF'||S.currency==='RUB'||S.currency==='MAD') return Math.round(val)+' '+sym;
+  return sym + val.toFixed(2);
+}
+function moneyNum(usd){ // pour les calculs de solde (on stocke en USD)
+  return usd;
+}
+function esc(x){var d=document.createElement('div');d.textContent=x;return d.innerHTML}
+function now(){return new Date().toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+function subj(t){t=t.toLowerCase();if(/argent|envoy|transfert|virement/.test(t))return'Argent';if(/colis|document/.test(t))return'Colis';if(/travail|emploi|job/.test(t))return'Travail';if(/assurance|médic|medic|santé|sante|malade/.test(t))return'Santé';if(/logement|loyer|chambre/.test(t))return'Logement';return'Autre'}
+function toast(m){var e=document.getElementById('toast');e.textContent=m;e.className='on';clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=''},2800)}
+function opts(a,v){return a.map(function(x){return '<option'+(x===v?' selected':'')+'>'+x+'</option>'}).join('')}
+function cityField(id){var l=CT[S.country];return l?'<select id="'+id+'">'+opts(l.slice().sort(fr),S.city)+'</select>':'<input id="'+id+'" placeholder="Votre ville" value="'+esc(S.city)+'">'}
+function place(){return '<div class="row"><select id="country">'+opts(C.slice().sort(fr),S.country)+'</select><div id="cityBox">'+cityField('city')+'</div></div>'}
+function daysLeft(){
+  if(!S.freeStart) return S.freeDays;
+  var elapsed=Math.floor((Date.now()-S.freeStart)/(1000*60*60*24));
+  return Math.max(0,S.freeDays-elapsed);
+}
+function isFree(){return daysLeft()>0 || S.subscribed}
+function canSeeAnswers(q){
+  if(isFree()) return true;
+  if(q.mine && q.unlocked) return true;
+  if(!q.mine) return true;
+  return q.unlocked;
+}
+function tags(q){
+  var h='<span class="tag'+(q.v===S.city?' g':'')+'">'+esc(q.v)+(q.v===S.city?', votre ville':'')+'</span><span class="tag">'+q.s+'</span>';
+  if(q.urgent) h+='<span class="tag r">Urgent</span>';
+  h+=q.a.length?'<span class="tag g">'+q.a.length+' réponse'+(q.a.length>1?'s':'')+'</span>':'<span class="tag w">Sans réponse</span>';
+  if(W[q.s]&&q.s!=='Travail')h+='<span class="tag r">Prudence</span>';
+  return h;
+}
+function card(q){return '<div class="card q" data-act="open" data-id="'+q.id+'"><p>'+esc(q.t)+'</p><div class="tg">'+tags(q)+'</div></div>'}
+function seg(){return '<div class="seg"><button class="'+(S.tab==='ask'?'p':'')+'" data-act="tab" data-v="ask">Poser une question</button><button class="'+(S.tab==='answer'?'p':'')+'" data-act="tab" data-v="answer">Répondre aux questions</button></div>'}
+function head(t,flag){return '<div class="hd"><button class="ic bk" data-act="back" aria-label="Retour">←</button><span>'+t+'</span>'+(flag?'<button class="ic rd" data-act="report" aria-label="Signaler">⚑</button>':'')+'</div>'}
+function fld(k,ph,type,extra){return '<input data-k="'+k+'" type="'+(type||'text')+'" placeholder="'+ph+'" value="'+esc(S.f[k]||'')+'"'+(extra||'')+'>'}
+function chk(k,txt){return '<label class="ck"><input type="checkbox" data-k="'+k+'"'+(S.f[k]?' checked':'')+'><span>'+txt+'</span></label>'}
+var SUBJ=['Argent','Colis','Logement','Santé','Travail'];
+var LEX={'Argent':['argent','virement','transfert','envoi','envoyer','banque','change','taux','frais','euro','euros','rouble','roubles','fcfa','paiement','payer','carte','western','recevoir'],'Colis':['colis','document','documents','courrier','poste','livraison','douane','transport','bagage','expedier','envoi','envoyer','papier','passeport'],'Santé':['sante','medecin','malade','medicament','medicaments','pharmacie','assurance','hopital','clinique','fievre','douleur','soin','soins','dentiste'],'Logement':['logement','loyer','chambre','appartement','residence','foyer','colocation','habiter','louer','hebergement','dortoir'],'Travail':['travail','emploi','job','stage','boulot','salaire','employeur','recrutement','cv','contrat','patron']};
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function matchS(s){var r=[];if(SUBJ.indexOf(s)>-1)return[s];norm(s).split(/[\s,’']+/).filter(function(t){return t.length>=2}).forEach(function(t){Object.keys(LEX).forEach(function(k){if(r.indexOf(k)<0&&(norm(k).indexOf(t)===0||LEX[k].some(function(w){return w.indexOf(t)===0||(t.length>=4&&t.indexOf(w)===0)})))r.push(k)})});return r}
+function upd(){var sg=document.getElementById('sg'),ql=document.getElementById('ql');if(!sg||!ql)return;var ms=matchS(S.fs),ci=S.fv?norm(S.fv):'';sg.innerHTML=S.fs&&ms.length&&ms.join()!==S.fs?'<p class="lbl">L’IA vous propose ces sujets :</p><div class="tg">'+ms.map(function(s){return '<button data-act="pick" data-v="'+s+'">'+s+'</button>'}).join('')+'</div>':'';var l=Q.filter(function(q){return(!ci||norm(q.v).indexOf(ci)>-1)&&(!S.fs||(ms.length?ms.indexOf(q.s)>-1:norm(q.t).indexOf(norm(S.fs))>-1))}).sort(function(a,b){return((b.v===S.city)-(a.v===S.city))||((!a.a.length)-(!b.a.length)?(a.a.length?1:-1):0)});ql.innerHTML=l.length?l.map(card).join(''):'<div class="card">Aucune question pour cette recherche.</div>'}
+
+var V={
+signup:function(){return '<h1>Créer votre compte</h1><div class="note">Les champs marqués * sont obligatoires.</div>'+fld('u','Nom d’utilisateur * (pas votre vrai nom)')+fld('e','Email *','email')+fld('p','Mot de passe *','password')+fld('c','Confirmer le mot de passe *','password')+fld('r','Code de parrainage (facultatif)')+place()+chk('a1','J’ai 18 ans ou plus *')+chk('a2','J’accepte les conditions d’utilisation *')+chk('a3','J’accepte que l’app utilise mon email et ma ville pour faire fonctionner mon compte. Ils ne sont jamais affichés publiquement. *')+'<p class="lbl">Seul votre nom d’utilisateur est visible par les autres. Ne publiez jamais votre numéro, votre adresse ou vos documents.</p><p class="err" id="serr"></p><button class="p" data-act="signup">Créer mon compte</button><button class="n" data-go="login">J’ai déjà un compte</button>'},
+
+login:function(){return '<h1>Se connecter</h1>'+fld('li','Nom d’utilisateur ou email')+fld('lp','Mot de passe','password')+'<p class="err" id="lerr"></p><button class="p" data-act="login">Se connecter</button><button class="n" data-go="signup">Créer un compte</button>'},
+
+home:function(){
+  var sh=S.sheet, left=daysLeft();
+  var h='<div class="hd"><span>Bonjour'+(S.f.u?', '+esc(S.f.u):'')+'</span><button class="n" data-go="profile">Mon profil</button><button class="n" data-act="logout">Déconnexion</button></div>'+seg();
+  if(left>0 && S.freeStart) h+='<div class="note">Période gratuite : '+left+' jour'+(left>1?'s':'')+' restant'+(left>1?'s':'')+'</div>';
+  else if(S.subscribed) h+='<div class="note">Abonnement actif — accès illimité</div>';
+  else if(S.freeStart && left===0) h+='<div class="note">Période gratuite terminée. Rechargez pour voir les réponses.</div>';
+  h+='<div class="main"><textarea id="draft" placeholder="Écrivez votre question…">'+esc(S.draft)+'</textarea></div>';
+  if(S.err)h+='<p class="err">Écrivez d’abord votre question.</p>';
+  if(sh){
+    var sim=Q.filter(function(q){return q.s===sh.s&&q.a.length})[0];
+    var priceUsd=sh.urgent?PRICE.urgentBest:PRICE.best;
+    h+='<div class="sheet"><p class="sub" style="margin:0">Avant de publier</p><p class="lbl">Sujet détecté : <span class="tag g">'+sh.s+'</span></p>'+(W[sh.s]?'<div class="warn">'+W[sh.s]+'</div>':'')+(sim?'<p class="lbl">Une question proche a déjà une réponse :</p>'+card(sim):'')+'<p class="lbl">Précisions utiles : pays concerné, montant approximatif, depuis quand vous êtes ici.</p>';
+    h+='<label class="ck"><input type="checkbox" id="urgentChk"'+(sh.urgent?' checked':'')+'><span>Question urgente ('+money(PRICE.urgentBest)+' au lieu de '+money(PRICE.best)+' pour la meilleure réponse)</span></label>';
+    if(!isFree()) h+='<p class="lbl">Après publication, la meilleure réponse coûtera <b>'+money(priceUsd)+'</b> pour être débloquée.</p>';
+    h+='<div class="row"><button class="n" data-act="edit">Modifier</button><button class="p" data-act="confirm">Publier quand même</button></div></div>';
+  }else h+=place()+'<div class="row"><button data-go="messages">Messages</button><button class="p" style="flex:2" data-act="publish">Publier</button></div>';
+  return h;
+},
+
+list:function(){return seg()+'<input id="fv" list="cl" placeholder="Toutes les villes : rechercher…" value="'+esc(S.fv)+'" autocomplete="off"><datalist id="cl">'+ALLC.map(function(c){return '<option value="'+c+'">'}).join('')+'</datalist><input id="fs" placeholder="Tous les sujets : rechercher…" value="'+esc(S.fs)+'" autocomplete="off"><div id="sg"></div><div id="ql" style="display:flex;flex-direction:column;gap:12px"></div>'},
+
+detail:function(){
+  var q=Q.filter(function(x){return x.id===S.cur})[0];
+  var h=head('Question',!q.mine)+'<div><p class="sub" style="font-size:17px;margin:0 0 6px">'+esc(q.t)+'</p><div class="tg">'+tags(q)+'</div><p class="lbl">Question publiée le '+q.d+'</p></div>'+(W[q.s]?'<div class="warn">'+W[q.s]+'</div>':'')+'<p class="sub">Précisions</p>'+(q.pre.length?q.pre.map(function(p){return '<div class="card">'+esc(p)+'</div>'}).join(''):'<p class="lbl">Aucune précision pour l’instant.</p>');
+  if(q.mine)h+=S.preOpen?'<input id="pre" placeholder="Votre précision"><button class="p" data-act="savepre">Ajouter</button>':'<button data-act="addpre" style="align-self:flex-start">Ajouter une précision</button>';
+
+  h+='<p class="sub">Réponses</p>';
+  var show=canSeeAnswers(q);
+  if(!show && q.a.length){
+    var priceUsd=q.urgent?PRICE.urgentBest:PRICE.best;
+    var hasExpert=q.a.some(function(a){return a.expert&&a.price});
+    h+='<div class="paywall"><p style="margin:0;font-weight:700">Réponses masquées</p><p class="lbl" style="margin:0">Votre période gratuite est terminée.</p><p class="balance">'+money(priceUsd)+'</p><p class="lbl">pour débloquer la meilleure réponse (prix de base)</p>'+(hasExpert?'<p class="lbl">Certaines réponses Expert ont un prix personnalisé (visible après déblocage).</p>':'')+'<button class="p" data-act="unlock" data-price="'+priceUsd+'">Débloquer (solde : '+money(S.balance)+')</button><button class="n" data-go="recharge">Recharger mon compte</button></div>';
+    h+='<div class="locked">'+q.a.map(function(a){return '<div class="card"><p style="margin:0 0 6px">'+esc(a.x)+'</p><p class="lbl">'+esc(a.u)+', '+esc(a.v)+(a.expert?' · Expert':'')+'</p></div>'}).join('')+'</div>';
+  }else if(q.a.length){
+    h+=q.a.map(function(a,i){
+      var priceLabel = a.expert && a.price ? '<span class="tag g">'+money(a.price)+'</span>' : '<span class="tag">'+money(PRICE.best)+'</span>';
+      var badge = a.expert ? '<span class="tag ok">Expert · '+a.rate+'%</span>' : '';
+      return '<div class="card"><p style="margin:0 0 6px">'+esc(a.x)+'</p><div class="tg" style="margin-bottom:6px">'+badge+priceLabel+'</div><p class="lbl">'+esc(a.u)+', '+esc(a.v)+' · reçue le '+a.d+'</p>'+(a.f?'<p style="margin:6px 0 0"><button class="n" data-go="fiche" style="font-size:12px">Voir la fiche de Transfert Rapide</button></p>':'')+(a.u==='moi'?'':'<div class="row" style="margin-top:8px"><button data-act="help" data-i="'+i+'" class="ok'+(a.on?' on':'')+'" style="font-size:12px">'+(a.on?'Utile ✓':'Cette réponse m’a aidé')+' ('+(a.h+(a.on?1:0))+')</button><button class="rd" data-act="report" style="flex:0 0 auto;font-size:12px">Signaler</button></div>')+'</div>';
+    }).join('');
+  }else h+='<p class="lbl">Pas encore de réponse. Soyez le premier à aider.</p>';
+
+  if(show || !q.a.length){
+    h+='<input id="rep" placeholder="Écrire une réponse…">';
+    if(S.isExpert){
+      h+='<p class="lbl">Vous êtes Expert ('+S.myRate+'% · '+S.myAnswers+' réponses). Vous pouvez fixer votre prix :</p>';
+      h+='<div class="row"><input id="myPrice" type="number" min="'+PRICE.customMin+'" max="'+PRICE.customMax+'" step="0.05" value="0.80" style="flex:1"><span class="lbl" style="align-self:center">'+S.currency+' (min '+money(PRICE.customMin)+' – max '+money(PRICE.customMax)+')</span></div>';
+    }
+    h+='<div class="row">'+(q.mine?'':'<button class="n" data-act="ask">Demander une précision</button>')+'<button class="p" data-act="reply">Répondre</button></div>';
+  }
+  return h;
+},
+
+messages:function(){
+  return head('Messages')+Q.filter(function(q){return q.mine}).map(function(q){
+    var l=q.a[q.a.length-1];
+    return '<div class="card q" data-act="open" data-id="'+q.id+'"><p>'+esc(q.t)+'</p><div class="tg">'+(q.a.length?'<span class="tag g">'+q.a.length+' réponse'+(q.a.length>1?'s':'')+' reçue'+(q.a.length>1?'s':'')+'</span>':'<span class="tag w">Pas encore de réponse</span>')+(q.unlocked||isFree()?'':'<span class="tag r">Verrouillé</span>')+'</div><p class="lbl">Question envoyée le '+q.d+'</p>'+(l?'<p class="lbl">Dernière réponse reçue le '+l.d+'</p>':'')+'</div>';
+  }).join('')+'<p class="lbl">Ici, vous ne voyez que les réponses à vos questions.</p>';
+},
+
+fiche:function(){
+  return head('Fiche',1)+'<div class="hd"><div class="tag ok" style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:14px">TR</div><div><p style="margin:0;font-weight:700;font-size:17px">Transfert Rapide</p><p class="lbl">Transfert d’argent, Moscou</p></div></div><div class="tg"><span class="tag ok">✓ Vérifié par l’équipe</span><span class="tag">Argent</span></div><p class="lbl">Contrôlé selon nos critères. Ce n’est pas une garantie.</p><div class="card">Aucun avis sur l’app pour l’instant</div><p class="sub">Avis</p><div class="card"><p style="margin:0 0 4px"><b style="color:var(--okst)">Recommande.</b> Envoi reçu en 24 h, taux annoncé respecté.</p><p class="lbl">Argent, 20 nov. 2026, cam_etudiant</p></div><div class="row"><button data-act="avis">Donner un avis</button><button class="rd" data-act="report">Signaler un problème</button></div>';
+},
+
+profile:function(){
+  var p=S.p,first=S.first,left=daysLeft();
+  var h=(first?'<h1>Complétez votre profil</h1><div class="note">Facultatif : vous pouvez le faire plus tard.</div>':head('Mon profil'));
+
+  if(S.subscribed) h+='<div class="note">Abonnement actif ('+money(PRICE.sub)+'/mois)</div>';
+  else if(left>0 && S.freeStart) h+='<div class="note">Période gratuite : '+left+' jour'+(left>1?'s':'')+' restant'+(left>1?'s':'')+'</div>';
+  else if(S.freeStart) h+='<div class="note">Période gratuite terminée</div>';
+  if(S.isExpert) h+='<div class="note" style="background:var(--oks);color:var(--okst)">Statut Expert · '+S.myRate+'% de satisfaction · '+S.myAnswers+' réponses validées — vous pouvez fixer vos prix</div>';
+  else h+='<div class="note">Statut standard — prix fixes. Atteignez 10 réponses utiles et 85% de satisfaction pour fixer vos propres prix.</div>';
+
+  h+='<p class="lbl">Pays d’origine</p><select data-p="o"><option value="">Non précisé</option>'+opts(C.slice().sort(fr),p.o)+'</select><p class="lbl">Langues parlées</p><input data-p="l" placeholder="Français, anglais, un peu de russe…" value="'+esc(p.l)+'"><p class="lbl">Sujets sur lesquels vous pouvez aider</p><div class="tg">'+SUBJ.map(function(s){var on=p.h.indexOf(s)>-1;return '<button class="'+(on?'p':'')+'" data-act="hlp" data-v="'+s+'">'+(on?'✓ ':'')+s+'</button>'}).join('')+'</div><p class="lbl">Présentation courte</p><textarea data-p="b" rows="3" maxlength="200" placeholder="Quelques mots sur vous">'+esc(p.b)+'</textarea><p class="lbl">Ces informations sont visibles par les autres membres. Votre email ne l’est jamais. Ne mettez ni numéro ni adresse.</p><div class="card"><p class="lbl" style="margin:0">Votre code de parrainage</p><b>'+(S.me&&S.me.referralCode?esc(S.me.referralCode):'AMI-4821')+'</b><p class="lbl">5 invitations restantes</p></div><button class="p" data-act="saveprof">Enregistrer</button>'+(first?'<button class="n" data-act="skipprof">Passer pour l’instant</button>':'');
+
+  // Solde en dernière position + choix de devise
+  h+='<div class="card" style="text-align:center;margin-top:12px"><p class="lbl" style="margin:0">Solde disponible</p><p class="balance">'+money(S.balance)+'</p><p class="lbl">Gains en attente de retrait : <b>'+money(S.earned)+'</b></p>';
+  if(S.earned>=PRICE.withdrawMin) h+='<button class="p" data-act="withdraw" style="margin-top:8px">Retirer mes gains</button>';
+  else h+='<p class="lbl">Retrait possible à partir de '+money(PRICE.withdrawMin)+'</p>';
+  h+='<p class="lbl" style="margin-top:10px">Devise d’affichage</p><select id="currSel">'+['USD','EUR','XOF','XAF','RUB','GBP','CAD','MAD'].map(function(c){return '<option value="'+c+'"'+(S.currency===c?' selected':'')+'>'+c+' ('+SYMS[c]+')</option>'}).join('')+'</select>';
+  h+='<button class="p" data-go="recharge" style="margin-top:8px;width:100%">Recharger mon compte</button></div>';
+
+  return h;
+},
+
+recharge:function(){
+  // Packs en USD (pivot)
+  var packs=[
+    {usd:3, bonus:0, label:'Starter'},
+    {usd:5, bonus:0.50, label:'Standard'},
+    {usd:10, bonus:1.50, label:'Confort'},
+    {usd:20, bonus:4, label:'Max'}
+  ];
+  var h=head('Recharger')+'<p class="lbl">Solde actuel : <b>'+money(S.balance)+'</b></p><p class="sub">Choisir un pack</p>';
+  packs.forEach(function(pk){
+    var total=pk.usd+pk.bonus;
+    h+='<div class="pack"><div><b>'+money(pk.usd)+'</b>'+(pk.bonus?' <span class="tag g">+'+money(pk.bonus)+' offerts</span>':'')+'<p class="lbl" style="margin:0">'+pk.label+'</p></div><button class="p" data-act="buy" data-amt="'+total+'">Acheter</button></div>';
+  });
+  h+='<p class="sub" style="margin-top:16px">Ou abonnement</p><div class="pack"><div><b>'+money(PRICE.sub)+' / mois</b><p class="lbl" style="margin:0">Accès illimité à toutes les réponses</p></div><button class="p" data-act="subscribe">S’abonner</button></div>';
+  h+='<p class="lbl">Prototype : aucun paiement réel n’est effectué. Les montants sont convertis selon la devise choisie.</p>';
+  return h;
+},
+
+report:function(){return head('Signaler')+'<div class="card"><p class="lbl" style="margin:0">Contenu signalé</p>Un élément de l’écran précédent</div><p class="sub">Motif</p>'+['Arnaque ou argent demandé à l’avance','Contenu dangereux','Harcèlement ou insulte','Faux avis ou faux compte','Données personnelles publiées','Autre'].map(function(m,i){return '<label class="opt"><input type="radio" name="m"'+(i?'':' checked')+'>'+m+'</label>'}).join('')+'<textarea rows="3" placeholder="Décrivez les faits : ce qui s’est passé, quand (facultatif)"></textarea><button class="p" data-act="sendreport">Envoyer le signalement</button>'}
+};
+
+function render(){document.documentElement.dataset.s=S.screen;document.getElementById('app').innerHTML=V[S.screen]();if(S.screen==='list')upd();window.scrollTo(0,0)}
+function push(){S.h.push({s:S.screen,c:S.cur,t:S.tab})}
+function api(url,body){
+  return fetch(url,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:body?JSON.stringify(body):undefined})
+    .then(function(r){return r.json().catch(function(){return{error:'Réponse inattendue du serveur.'}})})
+    .catch(function(){return{error:'Connexion impossible. Réessayez.'}});
+}
+function loadQuestions(cb){
+  api('/api/questions').then(function(r){
+    if(r && Array.isArray(r.questions)){
+      Q = r.questions;
+    }
+    if(cb) cb(); else render();
+    });
+  }
+  function saveWallet(){
+  api('/api/wallet',{balance:S.balance,earned:S.earned,subscribed:S.subscribed?1:0});
+}
+function afterAuth(u){
+  S.me=u;S.f.u=u.username;S.f.p='';S.f.c='';S.f.lp='';
+  if(u.country)S.country=u.country;if(u.city)S.city=u.city;
+  if(u.createdAt)S.freeStart=new Date(u.createdAt).getTime();
+  S.p={
+    o:u.origin||'',
+    l:u.languages||'',
+    b:u.bio||'',
+    h:Array.isArray(u.helpSubjects)?u.helpSubjects.slice():new Array()
+  };
+  S.balance=Number(u.balance)||0;
+  S.earned=Number(u.earned)||0;
+  S.subscribed=!!u.subscribed;
+  S.h=new Array();S.tab='ask';S.screen='home';
+  loadQuestions();
+}
+
+ function nav(s){push();S.screen=s;S.preOpen=false;S.sheet=null;S.err=0;render()}
+function back(){var p=S.h.pop();if(p){S.screen=p.s;S.cur=p.c;S.tab=p.t}else{S.screen='home';S.tab='ask'}S.preOpen=false;S.sheet=null;render()}
+function cur(){return Q.filter(function(x){return x.id===S.cur})[0]}
+
+document.addEventListener('click',function(e){
+  var g=e.target.closest('[data-go]');if(g){nav(g.dataset.go);return}
+  var t=e.target.closest('[data-act]');if(!t)return;var a=t.dataset.act;
+
+  if(a==='signup'){
+    var f=S.f,m='';
+    if(!f.u||!f.e||!f.p||!f.c)m='Remplissez tous les champs marqués *.';
+    else if(f.p!==f.c)m='Les deux mots de passe ne sont pas identiques.';
+    else if(!f.a1||!f.a2||!f.a3)m='Cochez les trois cases pour continuer.';
+    if(m){document.getElementById('serr').textContent=m;return}
+    t.disabled=true;
+    api('/api/signup',{username:f.u,email:f.e,password:f.p,country:S.country,city:S.city,referral:f.r||'',adult:!!f.a1,terms:!!f.a2,data:!!f.a3}).then(function(r){
+      t.disabled=false;
+      if(r.error){document.getElementById('serr').textContent=r.error;return}
+      S.me=r.user;S.f.p='';S.f.c='';S.h=[];S.first=1;S.screen='profile';render();
+    });
+  }
+  else if(a==='login'){
+    var lf=S.f;
+    if(!lf.li||!lf.lp){document.getElementById('lerr').textContent='Remplissez les deux champs.';return}
+    t.disabled=true;
+    api('/api/login',{login:lf.li,password:lf.lp}).then(function(r){
+      t.disabled=false;
+      if(r.error){document.getElementById('lerr').textContent=r.error;return}
+      afterAuth(r.user);
+    });
+  }
+  else if(a==='logout'){
+    api('/api/logout',{}).then(function(){S.me=null;S.f={};S.h=[];S.screen='login';render()});
+  }
+  else if(a==='tab'){S.h=[];S.tab=t.dataset.v;S.sheet=null;S.screen=S.tab==='ask'?'home':'list';render()}
+  else if(a==='open'){push();S.cur=+t.dataset.id;S.screen='detail';S.preOpen=false;S.sheet=null;render()}
+  else if(a==='back'){back()}
+  else if(a==='pick'){S.fs=t.dataset.v;document.getElementById('fs').value=S.fs;upd()}
+  else if(a==='publish'){
+    S.draft=document.getElementById('draft').value.trim();
+    if(!S.draft){S.err=1;render();return}
+    S.err=0;S.sheet={s:subj(S.draft),urgent:0};render();
+  }
+  else if(a==='edit'){S.sheet=null;render()}
+  else if(a==='confirm'){
+    var urgent=document.getElementById('urgentChk')&&document.getElementById('urgentChk').checked;
+    t.disabled=true;
+    api('/api/questions',{title:S.draft,country:S.country,city:S.city,subject:S.sheet.s,urgent:urgent?1:0}).then(function(r){
+      t.disabled=false;
+      if(r.error){toast(r.error);return}
+      if(!S.freeStart) S.freeStart=Date.now();
+      Q.unshift(r.question);
+      S.draft='';S.sheet=null;render();
+      toast(urgent?'Question urgente publiée.':'Question publiée. Les réponses arriveront dans Messages.');
+    });
+  }
+  else if(a==='help'){
+    var r=cur().a[+t.dataset.i];
+    if(!r || !r.id) return;
+    t.disabled=true;
+    api('/api/answers/'+r.id+'/vote',{}).then(function(res){
+      t.disabled=false;
+      if(res.error){toast(res.error);return}
+      r.on=res.on;
+      r.h=res.h;
+      if(r.on && r.h>=2){
+        S.earned+=PRICE.earnValid;
+        toast('Réponse validée. Le répondant a gagné '+money(PRICE.earnValid));
+      }
+      render();
+    });
+  }
+  else if(a==='addpre'){S.preOpen=true;render()}
+  else if(a==='savepre'){
+    var v=document.getElementById('pre').value.trim();
+    if(!v) return;
+    t.disabled=true;
+    api('/api/questions/'+cur().id+'/precisions',{content:v}).then(function(res){
+      t.disabled=false;
+      if(res.error){toast(res.error);return}
+      cur().pre.push(v);S.preOpen=false;render();toast('Précision ajoutée');
+    });
+  }
+  else if(a==='reply'){
+    var x=document.getElementById('rep').value.trim();
+    if(!x){toast('Écrivez votre réponse d’abord');return}
+    var payload={content:x,city:S.city,expert:S.isExpert?1:0,rate:S.myRate,price:null};
+    if(S.isExpert){
+      var pr=parseFloat((document.getElementById('myPrice')||{}).value);
+      if(isNaN(pr) || pr<PRICE.customMin || pr>PRICE.customMax){
+        toast('Prix libre : entre '+money(PRICE.customMin)+' et '+money(PRICE.customMax));
+        return;
+      }
+      payload.price=pr;
+    }
+    t.disabled=true;
+    api('/api/questions/'+cur().id+'/answers',payload).then(function(res){
+      t.disabled=false;
+      if(res.error){toast(res.error);return}
+      cur().a.push(res.answer);
+      render();toast(S.isExpert?'Réponse publiée avec votre prix ('+money(res.answer.price)+')':'Réponse publiée');
+    });
+  }
+
+
+  else if(a==='ask'){toast('Demande envoyée dans les Messages de l’auteur')}
+  else if(a==='report'){nav('report')}
+  else if(a==='sendreport'){back();toast('Merci, nous allons examiner votre signalement.')}
+  else if(a==='hlp'){var k=S.p.h.indexOf(t.dataset.v);if(k>-1)S.p.h.splice(k,1);else S.p.h.push(t.dataset.v);render()}
+  else if(a==='saveprof'){
+    var fst=S.first;
+    t.disabled=true;
+    api('/api/profile',{origin:S.p.o,languages:S.p.l,helpSubjects:S.p.h,bio:S.p.b}).then(function(r){
+      t.disabled=false;
+      if(r.error){toast(r.error);return}
+      if(r.user)S.me=r.user;
+      S.first=0;toast('Profil enregistré');
+      if(fst){S.h=new Array();S.screen='home';S.tab='ask';render()}else back();
+    });
+  }
+  else if(a==='skipprof'){S.first=0;S.h=new Array();S.screen='home';S.tab='ask';render()}
+  else if(a==='avis'){toast('Prototype : le formulaire d’avis s’ouvrirait ici')}
+  else if(a==='unlock'){
+    var price=+t.dataset.price;
+    if(S.balance<price){toast('Solde insuffisant. Rechargez votre compte.');return}
+    S.balance-=price;
+    cur().unlocked=1;
+    if(cur().a.length){
+      S.earned+= (cur().urgent?PRICE.earnUrgentBest:PRICE.earnBest);
+    }
+    saveWallet();
+    render();
+    toast('Réponses débloquées. −'+money(price));
+  }
+  else if(a==='buy'){
+    var amt=+t.dataset.amt;
+    S.balance+=amt;
+    saveWallet();
+    back();
+    toast('Compte rechargé de '+money(amt)+' (simulation)');
+  }
+  else if(a==='subscribe'){
+    S.subscribed=true;
+    saveWallet();
+    back();
+    toast('Abonnement activé (simulation)');
+  }
+  else if(a==='withdraw'){
+    if(S.earned<PRICE.withdrawMin){toast('Minimum '+money(PRICE.withdrawMin)+' pour retirer');return}
+    toast('Demande de retrait de '+money(S.earned)+' envoyée (simulation)');
+    S.earned=0;
+    saveWallet();
+    render();
+  }
+
+
+});
+
+document.addEventListener('input',function(e){
+  var el=e.target;
+  if(el.id==='draft')S.draft=el.value;
+  else if(el.id==='city')S.city=el.value;
+  else if(el.id==='fv'){S.fv=el.value;upd()}
+  else if(el.id==='fs'){S.fs=el.value;upd()}
+  else if(el.dataset.k)S.f[el.dataset.k]=el.type==='checkbox'?el.checked:el.value;
+  else if(el.dataset.p)S.p[el.dataset.p]=el.value;
+});
+document.addEventListener('change',function(e){
+  var el=e.target,i=el.id;
+  if(el.dataset.k&&el.type==='checkbox')S.f[el.dataset.k]=el.checked;
+  if(el.dataset.p)S.p[el.dataset.p]=el.value;
+  if(i==='country'){
+    S.country=el.value;S.city=(CT[S.country]||[''])[0];
+    if(CT[S.country])S.city=CT[S.country].slice().sort(fr)[0];
+    document.getElementById('cityBox').innerHTML=cityField('city');
+  }
+  else if(i==='city'){S.city=el.value}
+  else if(i==='fv'||i==='fs'){S[i]=el.value;upd()}
+  else if(i==='urgentChk'&&S.sheet){S.sheet.urgent=el.checked?1:0}
+  else if(i==='currSel'){S.currency=el.value;render()}
+});
+render();
+api('/api/me').then(function(r){if(r&&r.user)afterAuth(r.user)});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js');}
+</script>
+</body>
+</html>
